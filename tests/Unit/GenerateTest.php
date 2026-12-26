@@ -6,8 +6,8 @@ use Capibr\Core\Support\Random;
 use Capibr\Pis\Pis;
 
 /**
- * Makes Random::randomInt() return the digits of $digits in order, then fall back to
- * random_int(). Returns a counter of how many numbers were drawn.
+ * Faz Random::randomInt() devolver os dígitos de $digits em ordem e depois voltar a
+ * random_int(). Devolve um contador de quantos números foram sorteados.
  *
  * @return ArrayObject<int, int>
  */

@@ -17,14 +17,14 @@ describe(Pis::class, function () {
     });
 
     it('hits the dv==10 and dv==11 edge cases (dv coerced to 0)', function () {
-        expect((new Pis('40000000000'))->isValid())->toBeTrue(); // remainder 1, 11 - 1 = 10
-        expect((new Pis('76000000000'))->isValid())->toBeTrue(); // remainder 0, 11 - 0 = 11
+        expect((new Pis('40000000000'))->isValid())->toBeTrue(); // resto 1, 11 - 1 = 10
+        expect((new Pis('76000000000'))->isValid())->toBeTrue(); // resto 0, 11 - 0 = 11
     });
 
     it('keeps 11 - remainder when it is a single digit', function () {
-        expect((new Pis('00000000019'))->isValid())->toBeTrue(); // remainder 2, dv 9
-        expect((new Pis('00000000108'))->isValid())->toBeTrue(); // remainder 3, dv 8
-        expect((new Pis('12032531242'))->isValid())->toBeTrue(); // remainder 9, dv 2
+        expect((new Pis('00000000019'))->isValid())->toBeTrue(); // resto 2, dv 9
+        expect((new Pis('00000000108'))->isValid())->toBeTrue(); // resto 3, dv 8
+        expect((new Pis('12032531242'))->isValid())->toBeTrue(); // resto 9, dv 2
     });
 
     it('rejects PIS with wrong DV or length or repeated digits', function () {
@@ -53,7 +53,7 @@ describe(Pis::class, function () {
     });
 
     it('accepts a number where only some digits repeat', function () {
-        // 1111111111 + dv: remainder of 1 * (3+2+9+8+7+6+5+4+3+2) = 49 is 5, dv 6.
+        // 1111111111 + dv: o resto de 1 * (3+2+9+8+7+6+5+4+3+2) = 49 é 5, dv 6.
         expect((new Pis('11111111116'))->isValid())->toBeTrue();
     });
 
@@ -134,8 +134,8 @@ describe(Pis::class, function () {
     });
 
     it('answers a 1 MB input in linear time, without backtracking', function () {
-        // Guards against a regular expression that backtracks: the run would take minutes
-        // or end in a PCRE backtrack-limit error.
+        // Protege contra uma expressão regular com backtracking: a execução levaria minutos
+        // ou terminaria num erro de limite de backtracking do PCRE.
         $mb = 1024 * 1024;
         foreach ([str_repeat('1', $mb), str_repeat('a', $mb), str_repeat('1.', $mb / 2), str_repeat("\xff", $mb)] as $value) {
             $pis = (new Pis($value))->denyList(['0'])->allowList(['1']);

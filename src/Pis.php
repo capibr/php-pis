@@ -10,13 +10,13 @@ use Capibr\Core\Contracts\ValidationResult;
 use Capibr\Core\Support\Random;
 
 /**
- * Validates Brazilian PIS/PASEP/NIT (Programa de Integração Social) numbers.
+ * Valida números de PIS/PASEP/NIT (Programa de Integração Social).
  *
- * PIS, PASEP, NIT and NIS share the same 11-digit number and the same Mod-11
- * check digit, so this class validates all of them.
+ * PIS, PASEP, NIT e NIS compartilham o mesmo número de 11 dígitos e o mesmo dígito
+ * verificador de módulo 11, então esta classe valida todos eles.
  *
- * Use it as an object (`(new Pis($value))->validate()`, with allow and deny lists)
- * or through the static shortcuts, which mirror the TypeScript helpers:
+ * Use como objeto (`(new Pis($value))->validate()`, com listas de permissão e de bloqueio)
+ * ou pelos atalhos estáticos, que espelham os auxiliares do TypeScript:
  *
  * | PHP                         | TypeScript        |
  * | --------------------------- | ----------------- |
@@ -31,45 +31,46 @@ use Capibr\Core\Support\Random;
 final class Pis extends AbstractValidatableDocument
 {
     /**
-     * Weights of the 10 base digits, left to right.
+     * Pesos dos 10 dígitos de base, da esquerda para a direita.
      *
      * @var list<int>
      */
     private const WEIGHTS = [3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
-    /** Validates $value and returns the rich result (valid, reason, normalized, meta). */
+    /** Valida $value e devolve o resultado completo (valid, reason, normalized, meta). */
     public static function validateValue(string $value): ValidationResult
     {
         return (new self($value))->validate();
     }
 
-    /** True when $value is a valid PIS/PASEP/NIT, masked or not. */
+    /** True quando $value é um PIS/PASEP/NIT válido, com ou sem máscara. */
     public static function isValidValue(string $value): bool
     {
         return (new self($value))->isValid();
     }
 
-    /** Applies the mask 000.00000.00-0 (best-effort: a value that does not fit is returned stripped). */
+    /** Aplica a máscara 000.00000.00-0 (melhor esforço: um valor que não cabe nela volta limpo). */
     public static function formatValue(string $value): string
     {
         return (new self($value))->format();
     }
 
-    /** Removes every character that is not a digit. */
+    /** Remove todo caractere que não é dígito. */
     public static function stripValue(string $value): string
     {
         return (new self($value))->strip();
     }
 
     /**
-     * Generates a valid PIS/PASEP.
+     * Gera um PIS/PASEP válido.
      *
-     * @param bool $formatted When true, returns the masked form (000.00000.00-0).
-     * @return string A number that always passes {@see validate()}.
+     * @param bool $formatted Quando true, devolve a forma com máscara (000.00000.00-0).
+     * @return string Um número que sempre passa em {@see validate()}.
      */
     public static function generate(bool $formatted = false): string
     {
-        // 10 random base digits, avoiding the all-same-digit sequence (reserved as invalid).
+        // 10 dígitos de base sorteados, evitando a sequência de dígitos todos iguais
+        // (reservada como inválida).
         do {
             $base = Random::randomDigits(10);
         } while (self::isRepeated($base));
@@ -88,35 +89,34 @@ final class Pis extends AbstractValidatableDocument
     {
         $digits = $this->sanitize($this->raw());
 
-        // PIS must have exactly 11 digits.
         if (strlen($digits) !== 11) {
             return ReasonCode::WrongLength;
         }
 
-        // Caixa Econômica Federal never issues an 11-same-digit sequence (000...000, 111...111).
+        // A Caixa Econômica Federal nunca emite sequência de 11 dígitos iguais (000...000, 111...111).
         if (self::isRepeated($digits)) {
             return ReasonCode::KnownInvalid;
         }
 
-        // The 11th digit is the check digit of the first 10.
+        // O 11º dígito é o dígito verificador dos 10 primeiros.
         return $digits[10] === (string) self::checkDigit($digits) ? null : ReasonCode::BadCheckDigit;
     }
 
-    /** Canonical PIS mask: 000.00000.00-0. */
+    /** Máscara canônica do PIS: 000.00000.00-0. */
     protected function mask(string $stripped): string
     {
         return preg_replace('/^(\d{3})(\d{5})(\d{2})(\d)$/', '$1.$2.$3-$4', $stripped) ?? $stripped;
     }
 
-    /** True when every character of $digits is the same (000..., 111..., and so on). */
+    /** True quando todos os caracteres de $digits são iguais (000..., 111... e assim por diante). */
     private static function isRepeated(string $digits): bool
     {
         return count(array_unique(str_split($digits))) === 1;
     }
 
     /**
-     * Mod-11 check digit over the 10 base digits (weights 3, 2, 9, 8, 7, 6, 5, 4, 3, 2).
-     * 11 - remainder, except that 10 and 11 (remainder 1 or 0) give 0.
+     * Dígito verificador de módulo 11 sobre os 10 dígitos de base (pesos 3, 2, 9, 8, 7, 6, 5, 4, 3, 2).
+     * 11 - resto, exceto que 10 e 11 (resto 1 ou 0) dão 0.
      */
     private static function checkDigit(string $base): int
     {
